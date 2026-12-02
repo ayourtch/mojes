@@ -2979,6 +2979,26 @@ fn handle_method_call(
         "is_match" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "test"), js_args)),
         "split" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "split"), js_args)),
         "join" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "join"), js_args)),
+        "delete" => {
+            // Plain-object delete: ((obj, key) => delete obj[key])(receiver, key)
+            if js_args.len() == 1 {
+                let body = js::Expr::Unary(js::UnaryExpr {
+                    span: DUMMY_SP,
+                    op: js::UnaryOp::Delete,
+                    arg: Box::new(js::Expr::Member(js::MemberExpr {
+                        span: DUMMY_SP,
+                        obj: Box::new(js::Expr::Ident(state.mk_ident("obj"))),
+                        prop: js::MemberProp::Computed(js::ComputedPropName {
+                            span: DUMMY_SP,
+                            expr: Box::new(js::Expr::Ident(state.mk_ident("key"))),
+                        }),
+                    })),
+                });
+                Ok(state.mk_arrow_iife(&["obj", "key"], body, vec![receiver, js_args[0].clone()]))
+            } else {
+                Err("delete expects exactly one argument".to_string())
+            }
+        },
         "map" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "map"), js_args)),
         "filter" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "filter"), js_args)),
         "find" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "find"), js_args)),

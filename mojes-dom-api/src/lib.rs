@@ -3640,3 +3640,25 @@ impl Image {
         Self::default()
     }
 }
+
+/// Rust stub for the JS `Math` class. Static methods pass through by name.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Math;
+
+impl Math {
+    pub fn round(value: f64) -> f64 {
+        value
+    }
+
+    pub fn floor(value: f64) -> f64 {
+        value
+    }
+
+    pub fn ceil(value: f64) -> f64 {
+        value
+    }
+
+    pub fn random() -> f64 {
+        0.0
+    }
+}
