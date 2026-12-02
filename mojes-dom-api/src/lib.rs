@@ -304,6 +304,11 @@ pub struct Element {
     pub value: String,
     /// Media source for <video>/<audio> elements (WebRTC): element.srcObject = stream
     pub srcObject: Option<MediaStream>,
+    /// <input type="file"> only: the user-picked files.
+    pub files: Vec<File>,
+    /// <img> only: intrinsic dimensions (0 until the image loads).
+    pub naturalWidth: f64,
+    pub naturalHeight: f64,
 }
 
 impl Element {
@@ -320,6 +325,9 @@ impl Element {
             textContent: String::new(),
             value: String::new(),
             srcObject: None,
+            files: vec![],
+            naturalWidth: 0.0,
+            naturalHeight: 0.0,
         }
     }
 
@@ -336,6 +344,9 @@ impl Element {
             textContent: String::new(),
             value: String::new(),
             srcObject: None,
+            files: vec![],
+            naturalWidth: 0.0,
+            naturalHeight: 0.0,
         }
     }
     
@@ -477,6 +488,12 @@ impl Element {
     /// <canvas> only: a MediaStream producing frames of the canvas content.
     pub fn captureStream(&self, _frame_rate: f64) -> MediaStream {
         MediaStream::new()
+    }
+
+    /// <canvas> only: the canvas content as a data: URL.
+    /// e.g. toDataURL("image/jpeg", 0.8)
+    pub fn toDataURL(&self, _mime_type: &str, _quality: f64) -> String {
+        String::new()
     }
 
     pub fn play(&mut self) -> Result<(), String> {
@@ -3133,6 +3150,59 @@ impl Blob {
             size: 0,
             r#type: String::new(),
         }
+    }
+}
+
+/// A user-picked file (from <input type="file">.files).
+// #[js_type] - Browser built-in, do not export
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct File {
+    pub name: String,
+    pub size: u64,
+    pub r#type: String,
+}
+
+impl File {
+    pub fn new() -> Self {
+        Self::default()
+    }
+}
+
+/// Asynchronously reads File/Blob contents. Typical use:
+///   let reader = FileReader::new();
+///   let reader2 = reader.clone();
+///   reader.addEventListener("load", move |_e: ProgressEvent| {
+///       let data_url = reader2.result.clone();
+///   });
+///   reader.readAsDataURL(&file);
+// #[js_type] - Browser built-in, do not export
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct FileReader {
+    /// The read result once "load" fires (a data: URL for readAsDataURL).
+    pub result: String,
+    /// 0 EMPTY | 1 LOADING | 2 DONE
+    pub readyState: u32,
+}
+
+impl FileReader {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn readAsDataURL(&self, _file: &File) {
+        // Mock implementation for transpilation
+    }
+
+    pub fn abort(&self) {
+        // Mock implementation for transpilation
+    }
+
+    /// Events: "load", "error", "abort" (ProgressEvent).
+    pub fn addEventListener<F>(&self, _event_type: &str, _listener: F)
+    where
+        F: Fn(ProgressEvent) + 'static,
+    {
+        // Mock implementation for transpilation
     }
 }
 
