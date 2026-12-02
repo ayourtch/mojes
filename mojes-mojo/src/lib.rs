@@ -2324,7 +2324,13 @@ pub fn rust_expr_to_js_with_action_and_state(
                 });
 
                 let call_expr = state.mk_member_expr(wrapped_fn, "call");
-                Ok(state.mk_call_expr(call_expr, vec![state.mk_this_expr()]))
+                let call = state.mk_call_expr(call_expr, vec![state.mk_this_expr()]);
+                // The async IIFE returns a Promise; await it so the enclosing
+                // async function sees the unwrapped value.
+                Ok(js::Expr::Await(js::AwaitExpr {
+                    span: DUMMY_SP,
+                    arg: Box::new(call),
+                }))
             } else {
                 let inner = rust_expr_to_js_with_action_and_state(block_action, &try_expr.expr, state)?;
                 // Generate an IIFE that handles the try operation
