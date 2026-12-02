@@ -289,7 +289,6 @@ impl<'a> DOMTokenListMut<'a> {
     }
 }
 
-#[derive(Clone, Debug)]
 pub struct Element {
     pub id: String,
     // for inputs
@@ -302,6 +301,22 @@ pub struct Element {
     pub outerHTML: String,
     pub textContent: String,
     pub value: String,
+    pub style: CSSStyleDeclaration,
+    /// on* handlers — assigned like native properties; pass through to the
+    /// browser as native handler assignments.
+    pub onclick: Option<Box<dyn Fn()>>,
+    pub ondblclick: Option<Box<dyn Fn(MouseEvent)>>,
+    pub onmousedown: Option<Box<dyn Fn(MouseEvent)>>,
+    pub onmouseup: Option<Box<dyn Fn(MouseEvent)>>,
+    pub onmousemove: Option<Box<dyn Fn(MouseEvent)>>,
+    pub onload: Option<Box<dyn Fn()>>,
+    pub onreadystatechange: Option<Box<dyn Fn(MouseEvent)>>,
+    pub onprogress: Option<Box<dyn Fn(MouseEvent)>>,
+    pub onchange: Option<Box<dyn Fn(MouseEvent)>>,
+    pub ontouchstart: Option<Box<dyn Fn(MouseEvent)>>,
+    pub ontouchmove: Option<Box<dyn Fn(MouseEvent)>>,
+    pub ontouchend: Option<Box<dyn Fn(MouseEvent)>>,
+    pub ontouchcancel: Option<Box<dyn Fn(MouseEvent)>>,
     /// Media source for <video>/<audio> elements (WebRTC): element.srcObject = stream
     pub srcObject: Option<MediaStream>,
     /// <input type="file"> only: the user-picked files.
@@ -309,6 +324,49 @@ pub struct Element {
     /// <img> only: intrinsic dimensions (0 until the image loads).
     pub naturalWidth: f64,
     pub naturalHeight: f64,
+}
+
+#[allow(dead_code)]
+impl Clone for Element {
+    fn clone(&self) -> Self {
+        Self {
+            id: self.id.clone(),
+            name: self.name.clone(),
+            tagName: self.tagName.clone(),
+            className: self.className.clone(),
+            classList: self.classList.clone(),
+            innerHTML: self.innerHTML.clone(),
+            innerText: self.innerText.clone(),
+            outerHTML: self.outerHTML.clone(),
+            textContent: self.textContent.clone(),
+            value: self.value.clone(),
+            style: self.style.clone(),
+            onclick: None,
+            ondblclick: None,
+            onmousedown: None,
+            onmouseup: None,
+            onmousemove: None,
+            onload: None,
+            onreadystatechange: None,
+            onprogress: None,
+            onchange: None,
+            ontouchstart: None,
+            ontouchmove: None,
+            ontouchend: None,
+            ontouchcancel: None,
+            srcObject: None,
+            files: self.files.clone(),
+            naturalWidth: self.naturalWidth,
+            naturalHeight: self.naturalHeight,
+        }
+    }
+}
+
+#[allow(dead_code)]
+impl std::fmt::Debug for Element {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Element({:?})", self.tagName)
+    }
 }
 
 impl Element {
@@ -324,6 +382,20 @@ impl Element {
             outerHTML: String::new(),
             textContent: String::new(),
             value: String::new(),
+            style: CSSStyleDeclaration::new(),
+            onclick: None,
+            ondblclick: None,
+            onmousedown: None,
+            onmouseup: None,
+            onmousemove: None,
+            onload: None,
+            onreadystatechange: None,
+            onprogress: None,
+            onchange: None,
+            ontouchstart: None,
+            ontouchmove: None,
+            ontouchend: None,
+            ontouchcancel: None,
             srcObject: None,
             files: vec![],
             naturalWidth: 0.0,
@@ -343,6 +415,20 @@ impl Element {
             outerHTML: String::new(),
             textContent: String::new(),
             value: String::new(),
+            style: CSSStyleDeclaration::new(),
+            onclick: None,
+            ondblclick: None,
+            onmousedown: None,
+            onmouseup: None,
+            onmousemove: None,
+            onload: None,
+            onreadystatechange: None,
+            onprogress: None,
+            onchange: None,
+            ontouchstart: None,
+            ontouchmove: None,
+            ontouchend: None,
+            ontouchcancel: None,
             srcObject: None,
             files: vec![],
             naturalWidth: 0.0,
@@ -855,6 +941,7 @@ impl Window {
 
 // CSS Style Declaration
 // #[js_type] - Browser built-in, do not export
+#[derive(Debug, Clone, Default)]
 pub struct CSSStyleDeclaration {
     pub color: String,
     pub backgroundColor: String,
@@ -874,6 +961,10 @@ pub struct CSSStyleDeclaration {
     pub opacity: String,
     pub visibility: String,
     pub overflow: String,
+    pub cursor: String,
+    pub filter: String,
+    pub transform: String,
+    pub borderRadius: String,
 }
 
 impl CSSStyleDeclaration {
@@ -897,6 +988,10 @@ impl CSSStyleDeclaration {
             opacity: String::new(),
             visibility: String::new(),
             overflow: String::new(),
+            cursor: String::new(),
+            filter: String::new(),
+            transform: String::new(),
+            borderRadius: String::new(),
         }
     }
 
@@ -920,6 +1015,10 @@ impl CSSStyleDeclaration {
             "opacity" => self.opacity.clone(),
             "visibility" => self.visibility.clone(),
             "overflow" => self.overflow.clone(),
+            "cursor" => self.cursor.clone(),
+            "filter" => self.filter.clone(),
+            "transform" => self.transform.clone(),
+            "border-radius" => self.borderRadius.clone(),
             _ => String::new(),
         }
     }
@@ -944,6 +1043,10 @@ impl CSSStyleDeclaration {
             "opacity" => self.opacity = value.to_string(),
             "visibility" => self.visibility = value.to_string(),
             "overflow" => self.overflow = value.to_string(),
+            "cursor" => self.cursor = value.to_string(),
+            "filter" => self.filter = value.to_string(),
+            "transform" => self.transform = value.to_string(),
+            "border-radius" => self.borderRadius = value.to_string(),
             _ => {}
         }
     }
@@ -3504,5 +3607,36 @@ impl Regex {
 
     pub fn exec(&self, _text: &str) -> Option<String> {
         None
+    }
+}
+
+/// Rust stub for the JS `Date` class. `Date::now()` passes through as `Date.now()`;
+/// `new Date()` emits `new Date()` via the `Date` special-case in the transpiler.
+#[derive(Debug, Clone)]
+pub struct Date {
+    pub timestamp: i64,
+}
+
+impl Date {
+    pub fn now() -> i64 {
+        0
+    }
+
+    pub fn new() -> Self {
+        Self { timestamp: 0 }
+    }
+}
+
+/// Rust stub for the JS `Image` class (`new Image()` passthrough).
+#[derive(Debug, Clone, Default)]
+pub struct Image {
+    pub src: String,
+    pub naturalWidth: f64,
+    pub naturalHeight: f64,
+}
+
+impl Image {
+    pub fn new() -> Self {
+        Self::default()
     }
 }

@@ -3359,20 +3359,69 @@ fn handle_function_call(
                         }
                         "Regex" => {
                             // Regex::new(pattern) -> new RegExp(pattern)
-                            if js_args.len() != 1 {
+                            // Regex::new(pattern, flags) -> new RegExp(pattern, flags)
+                            if js_args.is_empty() || js_args.len() > 2 {
                                 return Err(format!(
-                                    "Regex::new expects exactly one argument, got {}",
+                                    "Regex::new expects 1 or 2 arguments, got {}",
                                     js_args.len()
                                 ));
                             }
                             let callee = js::Expr::Ident(state.mk_ident("RegExp"));
+                            let args: Vec<js::ExprOrSpread> = js_args
+                                .into_iter()
+                                .map(|expr| js::ExprOrSpread {
+                                    spread: None,
+                                    expr: Box::new(expr),
+                                })
+                                .collect();
                             let new_expr = js::Expr::New(js::NewExpr {
                                 span: DUMMY_SP,
                                 callee: Box::new(callee),
-                                args: Some(vec![js::ExprOrSpread {
+                                args: Some(args),
+                                type_args: None,
+                                ctxt: SyntaxContext::empty(),
+                            });
+                            return Ok(new_expr);
+                        }
+                        "Date" => {
+                            // Date::new() -> new Date()
+                            // Date::new(timestamp) -> new Date(timestamp)
+                            if js_args.len() > 1 {
+                                return Err(format!(
+                                    "Date::new expects 0 or 1 arguments, got {}",
+                                    js_args.len()
+                                ));
+                            }
+                            let callee = js::Expr::Ident(state.mk_ident("Date"));
+                            let args: Vec<js::ExprOrSpread> = js_args
+                                .into_iter()
+                                .map(|expr| js::ExprOrSpread {
                                     spread: None,
-                                    expr: Box::new(js_args.into_iter().next().unwrap()),
-                                }]),
+                                    expr: Box::new(expr),
+                                })
+                                .collect();
+                            let new_expr = js::Expr::New(js::NewExpr {
+                                span: DUMMY_SP,
+                                callee: Box::new(callee),
+                                args: Some(args),
+                                type_args: None,
+                                ctxt: SyntaxContext::empty(),
+                            });
+                            return Ok(new_expr);
+                        }
+                        "Image" => {
+                            // Image::new() -> new Image()
+                            if !js_args.is_empty() {
+                                return Err(format!(
+                                    "Image::new expects 0 arguments, got {}",
+                                    js_args.len()
+                                ));
+                            }
+                            let callee = js::Expr::Ident(state.mk_ident("Image"));
+                            let new_expr = js::Expr::New(js::NewExpr {
+                                span: DUMMY_SP,
+                                callee: Box::new(callee),
+                                args: Some(vec![]),
                                 type_args: None,
                                 ctxt: SyntaxContext::empty(),
                             });
