@@ -2975,7 +2975,8 @@ fn handle_method_call(
             Ok(state.mk_call_expr(state.mk_member_expr(receiver, "startsWith"), js_args))
         }
         "ends_with" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "endsWith"), js_args)),
-        "replace" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "replace"), js_args)),
+        "replace" | "replace_all" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "replace"), js_args)),
+        "is_match" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "test"), js_args)),
         "split" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "split"), js_args)),
         "join" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "join"), js_args)),
         "map" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "map"), js_args)),
@@ -3355,6 +3356,27 @@ fn handle_function_call(
                             // String::new() becomes "" - NOT `new String()`,
                             // which is a boxed object that fails === checks.
                             return Ok(state.mk_str_lit(""));
+                        }
+                        "Regex" => {
+                            // Regex::new(pattern) -> new RegExp(pattern)
+                            if js_args.len() != 1 {
+                                return Err(format!(
+                                    "Regex::new expects exactly one argument, got {}",
+                                    js_args.len()
+                                ));
+                            }
+                            let callee = js::Expr::Ident(state.mk_ident("RegExp"));
+                            let new_expr = js::Expr::New(js::NewExpr {
+                                span: DUMMY_SP,
+                                callee: Box::new(callee),
+                                args: Some(vec![js::ExprOrSpread {
+                                    spread: None,
+                                    expr: Box::new(js_args.into_iter().next().unwrap()),
+                                }]),
+                                type_args: None,
+                                ctxt: SyntaxContext::empty(),
+                            });
+                            return Ok(new_expr);
                         }
                         "Self" => {
                             // Self::new() in struct context should use object literal pattern

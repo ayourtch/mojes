@@ -3408,3 +3408,31 @@ mod tests_conf_api {
         let _ = navigator.mediaDevices.getUserMedia(&c);
     }
 }
+
+/// Rust stub for the JS `RegExp` class. `Regex::new(pattern)` passes through as
+/// `new RegExp(pattern)`; methods pass through by name (`.test()`, `.replace()`,
+/// `.exec()`, ...) — the native RegExp semantics apply in the browser.
+#[derive(Clone, Debug)]
+pub struct Regex {
+    pub pattern: String,
+}
+
+impl Regex {
+    pub fn new(pattern: &str) -> Self {
+        Self {
+            pattern: pattern.to_string(),
+        }
+    }
+
+    pub fn test(&self, _text: &str) -> bool {
+        false
+    }
+
+    pub fn replace_all(&self, _text: &str, _replacement: &str) -> String {
+        String::new()
+    }
+
+    pub fn exec(&self, _text: &str) -> Option<String> {
+        None
+    }
+}
