@@ -3296,6 +3296,10 @@ impl FileReader {
         // Mock implementation for transpilation
     }
 
+    pub fn readAsText(&self, _file: &File) {
+        // Mock implementation for transpilation
+    }
+
     pub fn abort(&self) {
         // Mock implementation for transpilation
     }
