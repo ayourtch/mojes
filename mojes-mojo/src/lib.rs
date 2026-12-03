@@ -3658,6 +3658,49 @@ fn handle_function_call(
                         });
                         Ok(state.mk_call_expr(callee, vec![]))
                     }
+                    "fetch_put_json" => {
+                        // fetch_put_json(url, body) -> fetch(url, { method: "PUT", body: body })
+                        if js_args.len() != 2 {
+                            return Err("fetch_put_json expects two arguments".to_string());
+                        }
+                        let url = js_args[0].clone();
+                        let body = js_args[1].clone();
+                        let init = js::Expr::Object(js::ObjectLit {
+                            span: DUMMY_SP,
+                            props: vec![
+                                js::PropOrSpread::Prop(Box::new(js::Prop::KeyValue(
+                                    js::KeyValueProp {
+                                        key: js::PropName::Ident(state.mk_ident_name("method")),
+                                        value: Box::new(state.mk_str_lit("PUT")),
+                                    },
+                                ))),
+                                js::PropOrSpread::Prop(Box::new(js::Prop::KeyValue(
+                                    js::KeyValueProp {
+                                        key: js::PropName::Ident(state.mk_ident_name("body")),
+                                        value: Box::new(body),
+                                    },
+                                ))),
+                                js::PropOrSpread::Prop(Box::new(js::Prop::KeyValue(
+                                    js::KeyValueProp {
+                                        key: js::PropName::Ident(state.mk_ident_name("headers")),
+                                        value: Box::new(js::Expr::Object(js::ObjectLit {
+                                            span: DUMMY_SP,
+                                            props: vec![js::PropOrSpread::Prop(Box::new(js::Prop::KeyValue(
+                                                js::KeyValueProp {
+                                                    key: js::PropName::Ident(state.mk_ident_name("Content-Type")),
+                                                    value: Box::new(state.mk_str_lit("application/json")),
+                                                },
+                                            )))],
+                                        })),
+                                    },
+                                ))),
+                            ],
+                        });
+                        Ok(state.mk_call_expr(
+                            js::Expr::Ident(state.mk_ident("fetch")),
+                            vec![url, init],
+                        ))
+                    }
                     "Ok" => {
                         // Ok(value) -> { ok: value }
                         if js_args.len() == 1 {

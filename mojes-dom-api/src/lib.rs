@@ -3696,3 +3696,9 @@ impl Document {
         // Mock implementation for transpilation
     }
 }
+
+/// Free function pass-through to `fetch(url, { method: "PUT", body: body })`.
+#[allow(dead_code)]
+pub fn fetch_put_json(url: &str, body: &str) -> String {
+    String::new()
+}
