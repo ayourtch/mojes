@@ -472,7 +472,7 @@ impl Element {
 
     pub fn addEventListener<F>(&self, _event_type: &str, _callback: F)
     where
-        F: Fn(Event) + 'static,
+        F: Fn(MouseEvent) + 'static,
     {
         // Mock implementation for transpilation
     }
@@ -1362,6 +1362,7 @@ pub struct MouseEvent {
     pub shiftKey: bool,
     pub altKey: bool,
     pub metaKey: bool,
+    pub deltaY: f64,
 }
 
 impl MouseEvent {
@@ -1380,6 +1381,7 @@ impl MouseEvent {
             shiftKey: false,
             altKey: false,
             metaKey: false,
+            deltaY: 0.0,
         }
     }
 }
