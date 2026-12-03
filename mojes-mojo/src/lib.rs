@@ -2617,6 +2617,18 @@ fn handle_method_call(
                     .to_string(),
             )
         }
+        "skip" | "take" | "nth" | "cloned" | "skip_while" | "take_while" => {
+            return Err(format!(
+                "iterator `.{}()` is not supported; use `for item in` / `.collect()` instead",
+                method_name
+            ));
+        }
+        "first" | "last" => {
+            return Err(format!(
+                "`.{}()` is not supported; use `for item in` / `.collect()` instead",
+                method_name
+            ));
+        }
         "flat_map" => {
             return Err(
                 "`.flat_map()` is not supported; use `for x in` / `.collect()` instead"
