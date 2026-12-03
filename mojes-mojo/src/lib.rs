@@ -2611,6 +2611,18 @@ fn handle_method_call(
             let inner = state.mk_arrow_iife(&["v"], inner_body, vec![v_value]);
             Ok(state.mk_arrow_iife(&["s"], inner, vec![receiver]))
         }
+        "next" => {
+            return Err(
+                "iterator `.next()` is not supported; use `for item in` / `.collect()` instead"
+                    .to_string(),
+            )
+        }
+        "expect" | "expect_err" => {
+            return Err(
+                "`.expect()` is not supported; use `.unwrap()` or an `if let`/`match` instead"
+                    .to_string(),
+            )
+        }
         "push" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "push"), js_args)),
         "pop" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "pop"), js_args)),
         "contains" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "includes"), js_args)),
@@ -3514,8 +3526,25 @@ fn handle_function_call(
                 // Convert snake_case method names to camelCase for JavaScript
                 let js_method_name = match method_name.as_str() {
                     "all_settled" => "allSettled".to_string(),
+                    "new" => {
+                        // Already handled above; unreachable here.
+                        return Err("unreachable".to_string());
+                    }
                     other => other.to_string(),
                 };
+                if type_name.as_str() == "String" && method_name.as_str() == "from" {
+                    if js_args.len() != 1 {
+                        return Err(format!(
+                            "String::from expects one argument, got {}",
+                            js_args.len()
+                        ));
+                    }
+                    // String::from(s) -> String(s)
+                    return Ok(state.mk_call_expr(
+                        js::Expr::Ident(state.mk_ident("String")),
+                        js_args,
+                    ));
+                }
                 let static_method =
                     state.mk_member_expr(js::Expr::Ident(state.mk_ident(&type_name)), &js_method_name);
                 return Ok(state.mk_call_expr(static_method, js_args));

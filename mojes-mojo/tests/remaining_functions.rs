@@ -185,15 +185,19 @@ fn test_loop_expressions_with_values() {
     println!("Loop expression: {}", js_code);
     // Probably not implemented
 
-    // while let loops
+    // `.next()` is not supported in the browser; it should error out with
+    // a clear message.
     let expr: Expr = parse_quote! {
         while let Some(item) = iterator.next() {
             process(item);
         }
     };
 
-    let js_code = rust_expr_to_js(&expr);
-    println!("While let loop: {}", js_code);
+    let result = try_rust_expr_to_js(&expr);
+    assert!(result.is_err());
+    let msg = result.unwrap_err();
+    assert!(msg.contains(".next()"), "expected .next() guidance, got: {}", msg);
+    println!("While-let-next rejected cleanly: {}", msg);
 }
 
 // ==================== 6. UNICODE AND SPECIAL IDENTIFIERS ====================
