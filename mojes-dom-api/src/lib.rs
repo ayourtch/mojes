@@ -186,14 +186,20 @@ impl DOMTokenList {
         self.classes.contains(&class_name.to_string())
     }
     
-    // Toggle a class (add if not present, remove if present)
-    pub fn toggle(&mut self, class_name: &str) -> bool {
-        if self.contains(class_name) {
-            self.remove(class_name);
-            false
-        } else {
-            self.add(class_name);
-            true
+    // Toggle a class (add if not present, remove if present); optional force arg like real JS
+    pub fn toggle(&mut self, class_name: &str, force: Option<bool>) -> bool {
+        match force {
+            Some(true) => { self.add(class_name); true }
+            Some(false) => { self.remove(class_name); false }
+            None => {
+                if self.contains(class_name) {
+                    self.remove(class_name);
+                    false
+                } else {
+                    self.add(class_name);
+                    true
+                }
+            }
         }
     }
     
@@ -258,8 +264,8 @@ impl<'a> DOMTokenListMut<'a> {
     }
     
     // Toggle a class and update the element's className
-    pub fn toggle(&mut self, class_name: &str) -> bool {
-        let result = self.token_list.toggle(class_name);
+    pub fn toggle(&mut self, class_name: &str, force: Option<bool>) -> bool {
+        let result = self.token_list.toggle(class_name, force);
         self.element.className = self.token_list.to_string();
         result
     }
