@@ -3048,6 +3048,18 @@ fn handle_method_call(
         }
         "ends_with" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "endsWith"), js_args)),
         "replace" | "replace_all" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "replace"), js_args)),
+        "round" | "floor" | "ceil" => {
+            let js_method = match method_name.as_str() {
+                "round" => "round",
+                "floor" => "floor",
+                "ceil" => "ceil",
+                _ => unreachable!(),
+            };
+            Ok(state.mk_call_expr(
+                state.mk_member_expr(js::Expr::Ident(state.mk_ident("Math")), js_method),
+                vec![receiver],
+            ))
+        }
         "max" => Ok(state.mk_call_expr(
             state.mk_member_expr(js::Expr::Ident(state.mk_ident("Math")), "max"),
             vec![receiver, js_args.first().cloned().unwrap_or(state.mk_num_lit(0.0))],

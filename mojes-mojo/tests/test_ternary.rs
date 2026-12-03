@@ -20,3 +20,19 @@ fn test_clamp_pass_through() {
     println!("JS: {}", &js);
     assert!(js.contains("Math.max"), "expected Math.max, got: {}", js);
 }
+
+#[test]
+fn test_round_floor_ceil_pass_through_to_math() {
+    use syn::{parse_quote, Expr};
+    let expr: Expr = parse_quote! { value.round() };
+    let js = rust_expr_to_js(&expr);
+    assert!(js.contains("Math.round("), "expected Math.round, got: {}", js);
+
+    let expr: Expr = parse_quote! { value.floor() };
+    let js = rust_expr_to_js(&expr);
+    assert!(js.contains("Math.floor("), "expected Math.floor, got: {}", js);
+
+    let expr: Expr = parse_quote! { value.ceil() };
+    let js = rust_expr_to_js(&expr);
+    assert!(js.contains("Math.ceil("), "expected Math.ceil, got: {}", js);
+}
