@@ -3048,6 +3048,10 @@ fn handle_method_call(
         }
         "ends_with" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "endsWith"), js_args)),
         "replace" | "replace_all" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "replace"), js_args)),
+        "abs" => Ok(state.mk_call_expr(
+            state.mk_member_expr(js::Expr::Ident(state.mk_ident("Math")), "abs"),
+            vec![receiver],
+        )),
         "round" | "floor" | "ceil" => {
             let js_method = match method_name.as_str() {
                 "round" => "round",
