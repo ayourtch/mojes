@@ -2682,6 +2682,47 @@ fn handle_method_call(
             Ok(state.mk_call_expr(state.mk_member_expr(receiver, "trimStart"), js_args))
         }
         "trim_end" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "trimEnd"), js_args)),
+        "trim_end_matches" => {
+            // s.trim_end_matches("px") ->
+            // ((s, suff) => s.endsWith(suff) ? s.substring(0, s.length - suff.length) : s)(receiver, suff)
+            if js_args.len() != 1 {
+                return Err("trim_end_matches expects exactly one argument".to_string());
+            }
+            let suff = js_args[0].clone();
+            let body = js::Expr::Cond(js::CondExpr {
+                span: DUMMY_SP,
+                test: Box::new(state.mk_call_expr(
+                    state.mk_member_expr(js::Expr::Ident(state.mk_ident("s")), "endsWith"),
+                    vec![js::Expr::Ident(state.mk_ident("suff"))],
+                )),
+                cons: Box::new(js::Expr::Call(js::CallExpr {
+                    span: DUMMY_SP,
+                    callee: js::Callee::Expr(Box::new(js::Expr::Paren(js::ParenExpr {
+                        span: DUMMY_SP,
+                        expr: Box::new(js::Expr::Member(js::MemberExpr {
+                            span: DUMMY_SP,
+                            obj: Box::new(js::Expr::Ident(state.mk_ident("s"))),
+                            prop: js::MemberProp::Ident(state.mk_ident_name("substring")),
+                        })),
+                    }))),
+                    args: vec![
+                        js::ExprOrSpread { spread: None, expr: Box::new(state.mk_num_lit(0.0)) },
+                        js::ExprOrSpread {
+                            spread: None,
+                            expr: Box::new(state.mk_binary_expr(
+                                state.mk_member_expr(js::Expr::Ident(state.mk_ident("s")), "length"),
+                                js::BinaryOp::Sub,
+                                state.mk_member_expr(js::Expr::Ident(state.mk_ident("suff")), "length"),
+                            )),
+                        },
+                    ],
+                    type_args: None,
+                    ctxt: SyntaxContext::empty(),
+                })),
+                alt: Box::new(js::Expr::Ident(state.mk_ident("s"))),
+            });
+            Ok(state.mk_arrow_iife(&["s", "suff"], body, vec![receiver, suff]))
+        }
         "is_empty" => {
             // Convert .is_empty() to .length === 0
             Ok(state.mk_binary_expr(
