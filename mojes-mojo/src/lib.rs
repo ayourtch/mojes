@@ -3687,7 +3687,7 @@ fn handle_function_call(
                                             span: DUMMY_SP,
                                             props: vec![js::PropOrSpread::Prop(Box::new(js::Prop::KeyValue(
                                                 js::KeyValueProp {
-                                                    key: js::PropName::Ident(state.mk_ident_name("Content-Type")),
+                                                    key: js::PropName::Ident(swc_ecma_ast::IdentName::from("Content-Type")),
                                                     value: Box::new(state.mk_str_lit("application/json")),
                                                 },
                                             )))],
