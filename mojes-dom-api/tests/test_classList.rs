@@ -25,12 +25,12 @@ fn test_classList_basic_operations() {
     assert_eq!(element.classList.length(), 2);
     
     // Toggle a class (should add it)
-    let result = element.classList.toggle("toggled");
+    let result = element.classList.toggle("toggled", None);
     assert!(result); // Should return true when adding
     assert!(element.classList.contains("toggled"));
     
     // Toggle the same class again (should remove it)
-    let result = element.classList.toggle("toggled");
+    let result = element.classList.toggle("toggled", None);
     assert!(!result); // Should return false when removing
     assert!(!element.classList.contains("toggled"));
     

@@ -1873,7 +1873,23 @@ pub fn rust_expr_to_js_with_action_and_state(
         Expr::Unary(unary) => {
             let operand = rust_expr_to_js_with_state(&unary.expr, state)?;
             let js_op = match &unary.op {
-                syn::UnOp::Not(_) => js::UnaryOp::Bang,
+                syn::UnOp::Not(_) => {
+                    // `!expr` must parenthesize comparison/logic operands,
+                    // otherwise `!a === b` silently parses as `(!a) === b`.
+                    let operand = match &operand {
+                        js::Expr::Bin(_) | js::Expr::Cond(_) => js::Expr::Paren(js::ParenExpr {
+                            span: DUMMY_SP,
+                            expr: Box::new(operand),
+                        }),
+                        _ => operand,
+                    };
+                    let js_op = js::UnaryOp::Bang;
+                    return Ok(js::Expr::Unary(js::UnaryExpr {
+                        span: DUMMY_SP,
+                        op: js_op,
+                        arg: Box::new(operand),
+                    }));
+                }
                 syn::UnOp::Neg(_) => js::UnaryOp::Minus,
                 syn::UnOp::Deref(_) => return Ok(operand), // Dereference is no-op in JS
                 _ => panic!("Unsupported unary operator {:?}", &unary.op),
