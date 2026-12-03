@@ -3048,6 +3048,28 @@ fn handle_method_call(
         }
         "ends_with" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "endsWith"), js_args)),
         "replace" | "replace_all" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "replace"), js_args)),
+        "max" => Ok(state.mk_call_expr(
+            state.mk_member_expr(js::Expr::Ident(state.mk_ident("Math")), "max"),
+            vec![receiver, js_args.first().cloned().unwrap_or(state.mk_num_lit(0.0))],
+        )),
+        "min" => Ok(state.mk_call_expr(
+            state.mk_member_expr(js::Expr::Ident(state.mk_ident("Math")), "min"),
+            vec![receiver, js_args.first().cloned().unwrap_or(state.mk_num_lit(0.0))],
+        )),
+        "clamp" => {
+            if js_args.len() != 2 {
+                return Err("clamp expects exactly two arguments".to_string());
+            }
+            let lo = js_args[0].clone();
+            let hi = js_args[1].clone();
+            Ok(state.mk_call_expr(
+                state.mk_member_expr(js::Expr::Ident(state.mk_ident("Math")), "max"),
+                vec![
+                    state.mk_call_expr(state.mk_member_expr(js::Expr::Ident(state.mk_ident("Math")), "min"), vec![receiver, hi.clone()]),
+                    lo,
+                ],
+            ))
+        }
         "is_match" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "test"), js_args)),
         "split" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "split"), js_args)),
         "join" => Ok(state.mk_call_expr(state.mk_member_expr(receiver, "join"), js_args)),
