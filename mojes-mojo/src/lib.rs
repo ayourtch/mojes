@@ -2617,9 +2617,41 @@ fn handle_method_call(
                     .to_string(),
             )
         }
+        "flat_map" => {
+            return Err(
+                "`.flat_map()` is not supported; use `for x in` / `.collect()` instead"
+                    .to_string(),
+            )
+        }
+        "and_then" | "or_else" => {
+            return Err(format!(
+                "`.{}()` is not supported; use `if let` / `match` instead",
+                method_name
+            ));
+        }
+        "ok_or" => {
+            return Err(
+                "`.ok_or()` is not supported; use `if let` / `match` instead".to_string(),
+            )
+        }
+        "ok_or_else" => {
+            return Err(
+                "`.ok_or_else()` is not supported; use `if let` / `match` instead".to_string(),
+            )
+        }
+        "map_err" => {
+            return Err(
+                "`.map_err()` is not supported; use `match` instead".to_string(),
+            )
+        }
+        "unwrap_err" => {
+            return Err(
+                "`.unwrap_err()` is not supported; use `match` instead".to_string(),
+            )
+        }
         "expect" | "expect_err" => {
             return Err(
-                "`.expect()` is not supported; use `.unwrap()` or an `if let`/`match` instead"
+                "`.expect()` / `.expect_err()` is not supported; use `.unwrap()` / `.match` instead"
                     .to_string(),
             )
         }
