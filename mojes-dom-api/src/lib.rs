@@ -971,6 +971,9 @@ pub struct CSSStyleDeclaration {
     pub filter: String,
     pub transform: String,
     pub borderRadius: String,
+    pub backgroundImage: String,
+    pub backgroundSize: String,
+    pub backgroundRepeat: String,
 }
 
 impl CSSStyleDeclaration {
@@ -998,6 +1001,9 @@ impl CSSStyleDeclaration {
             filter: String::new(),
             transform: String::new(),
             borderRadius: String::new(),
+            backgroundImage: String::new(),
+            backgroundSize: String::new(),
+            backgroundRepeat: String::new(),
         }
     }
 
