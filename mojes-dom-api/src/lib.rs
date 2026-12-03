@@ -914,7 +914,7 @@ impl Window {
 
     pub fn addEventListener<F>(&self, _event_type: &str, _callback: F)
     where
-        F: Fn(Event) + 'static,
+        F: Fn(MouseEvent) + 'static,
     {
         // Mock implementation for transpilation
     }
