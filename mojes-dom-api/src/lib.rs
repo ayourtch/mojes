@@ -3686,3 +3686,13 @@ impl Math {
 pub fn random_uuid() -> String {
     String::new()
 }
+
+impl Document {
+    /// Same shape as Element::addEventListener but for keyboard events.
+    pub fn addEventListener<F>(&self, _event_type: &str, _callback: F)
+    where
+        F: Fn(KeyboardEvent) + 'static,
+    {
+        // Mock implementation for transpilation
+    }
+}
