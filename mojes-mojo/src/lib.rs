@@ -3637,6 +3637,15 @@ fn handle_function_call(
                             ))
                         }
                     }
+                    "random_uuid" => {
+                        // uuid() -> crypto.randomUUID()
+                        let callee = js::Expr::Member(js::MemberExpr {
+                            span: DUMMY_SP,
+                            obj: Box::new(js::Expr::Ident(state.mk_ident("crypto"))),
+                            prop: js::MemberProp::Ident(state.mk_ident_name("randomUUID")),
+                        });
+                        Ok(state.mk_call_expr(callee, vec![]))
+                    }
                     "Ok" => {
                         // Ok(value) -> { ok: value }
                         if js_args.len() == 1 {

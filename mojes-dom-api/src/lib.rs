@@ -3674,3 +3674,9 @@ impl Math {
         0.0
     }
 }
+
+/// Free function pass-through to crypto.randomUUID().
+#[allow(dead_code)]
+pub fn random_uuid() -> String {
+    String::new()
+}
